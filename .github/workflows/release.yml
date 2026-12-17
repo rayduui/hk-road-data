@@ -1,0 +1,68 @@
+name: Monthly data release
+
+on:
+  schedule:
+    # 15th of the month, 10:20 in Hong Kong. The road network is usually revised before then.
+    - cron: "20 2 15 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test
+        run: python3 -m unittest
+
+      - name: Download, convert and check
+        run: python3 -m hkroad.build
+
+      - name: Compare with the last release
+        id: compare
+        run: |
+          if cmp -s dist/manifest.json latest/manifest.json; then
+            echo "No change since the last release." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "tag=data-$(date -u +%Y%m%d)-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish release
+        if: steps.compare.outputs.changed
+        env:
+          TAG: ${{ steps.compare.outputs.tag }}
+        run: |
+          date=$(jq -r .road_network_date dist/manifest.json)
+          {
+            echo "Road network revision: $date"
+            echo
+            echo "| File | Records | Bytes |"
+            echo "|---|---|---|"
+            jq -r '.files | to_entries[] | "| \(.key) | \(.value.records) | \(.value.bytes) |"' dist/manifest.json
+            echo
+            jq -r .attribution dist/manifest.json
+          } > notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Hong Kong road data $date" --notes-file notes.md --latest
+
+      - name: Keep a readable copy in the repository
+        if: steps.compare.outputs.changed
+        env:
+          TAG: ${{ steps.compare.outputs.tag }}
+        run: |
+          cp dist/*.json latest/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest
+          git commit -m "Update data for $TAG"
+          git push
