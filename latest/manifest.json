@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "road_network_date": "2026-12-11",
+  "attribution": "Contains data from the Transport Department, HKSAR Government, via DATA.GOV.HK. Provided as is, without warranty.",
+  "files": {
+    "speed_cameras.json": {
+      "records": 164,
+      "bytes": 43633,
+      "sha256": "24522561f7585c852e95b9c5c26b5f4be9f5b0ae31fa035f9050beb77132dfe1"
+    },
+    "red_light_cameras.json": {
+      "records": 230,
+      "bytes": 59939,
+      "sha256": "65959ce030f863ba75182271b3502868acdfad132eba9eb41532b06b23cf4c14"
+    },
+    "tolls.json": {
+      "records": 11,
+      "bytes": 114694,
+      "sha256": "0aa5a07371f7fef7ab9d52c6f55fa5e40db94ad5dd3de379a02ffa3f7bf7229b"
+    },
+    "bus_lanes.json": {
+      "records": 254,
+      "bytes": 67555,
+      "sha256": "76d9b66a8084448f21badb2449c37f289658fe241ae4ba4e13ffa0bcbd144410"
+    },
+    "speed_limits.json.gz": {
+      "records": 4386,
+      "bytes": 203439,
+      "sha256": "60f247901e7e0da116fa2346f1744ab97b12defeb2210f7b4dbf3e1528948a0a"
+    },
+    "roads.json.gz": {
+      "records": 36650,
+      "bytes": 1538512,
+      "sha256": "2973b410901bed1e47611ede555c00430597ca18367ed9488f71afad321afcf0"
+    }
+  }
+}
